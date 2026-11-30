@@ -1,7 +1,7 @@
-import React,{useEffect,useMemo,useState}from"react";
+import React,{useEffect,useMemo,useState}from"react";\nimport { generateAdaptivePlan } from "./studyPlan.js";
 import{Bell,BookOpen,Brain,CheckCircle2,Clock3,Flame,Mail,Pause,Play,Plus,RotateCcw,Settings,Target,Trash2,X}from"lucide-react";
 
-const SUBJECTS=["C Programming","Data Structures & Algorithms","DBMS","Operating Systems","Computer Networks","COA","TOC","Compiler Design","Discrete Mathematics","Digital Logic","Engineering Mathematics","General Aptitude"];
+const SUBJECTS=["C Programming","Data Structures & Algorithms","DBMS","Operating Systems","Computer Networks","COA","Discrete Mathematics","Digital Logic","Engineering Mathematics","General Aptitude"];
 const TOPICS={
 "C Programming":["Pointers","Arrays & Strings","Functions & Recursion","Structures & Unions","Memory Management"],
 "Data Structures & Algorithms":["Arrays & Linked Lists","Stacks & Queues","Trees","Graphs","Sorting & Searching","Dynamic Programming"],
@@ -25,21 +25,6 @@ const defaultProgress=Object.fromEntries(SUBJECTS.map((s,i)=>[s,{percent:i<3?70:
 const API=(import.meta.env.VITE_API_URL||"").replace(/\/$/,"");
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function todayKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata"}).format(new Date())}
-function makeDailyPlan(progress,mistakes,dateKey){
-const seed=[...dateKey].reduce((a,c)=>a+c.charCodeAt(0),0);
-const ranked=[...SUBJECTS].sort((a,b)=>{
-const ma=mistakes.filter(m=>m.subject===a).length,mb=mistakes.filter(m=>m.subject===b).length;
-return ((progress[a]?.percent||0)-ma*3)-((progress[b]?.percent||0)-mb*3)||a.localeCompare(b)
-});
-const primary=ranked[seed%ranked.length],secondary=ranked[(seed+3)%ranked.length],revision=ranked[(seed+6)%ranked.length];
-const topic=(s,offset=0)=>TOPICS[s][(seed+offset+(progress[s]?.percent||0))%TOPICS[s].length];
-const pTopic=topic(primary),sTopic=topic(secondary,2),rTopic=topic(revision,4);
-return[
-{id:Date.now(),title:"Study today's primary target",subject:primary,topic:pTopic,minutes:90,done:false,auto:true},
-{id:idSafe(Date.now()+1),title:"Solve 20 topic-wise PYQs",subject:secondary,topic:sTopic,minutes:60,done:false,auto:true},
-{id:idSafe(Date.now()+2),title:"Revise mistakes + short notes",subject:revision,topic:rTopic,minutes:45,done:false,auto:true}
-];
-}
 function idSafe(n){return Number(String(n).slice(-13))}
 function base64ToUint8Array(base64){const padding="=".repeat((4-base64.length%4)%4),raw=atob((base64+padding).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
 async function registerPush(){if(!("serviceWorker"in navigator)||!("PushManager"in window))throw new Error("Push notifications are not supported by this browser.");if(!API)throw new Error("Notification backend is not configured.");const reg=await navigator.serviceWorker.ready;const config=await fetch(API+"/api/config").then(r=>r.json());if(!config.publicKey)throw new Error("Push server is not configured yet.");let sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64ToUint8Array(config.publicKey)});return sub}
@@ -68,7 +53,7 @@ useEffect(()=>{if(!timerRunning)return;const id=setInterval(()=>setTimerSeconds(
 const today=todayKey();
 useEffect(()=>{
 if(planDate===today)return;
-const generated=makeDailyPlan(progress,mistakes,today);
+const generated=generateAdaptivePlan({progress,mistakes,dateKey:today});
 setTasks(generated);
 setPlanDate(today);
 localStorage.setItem("pp_plan_date",today);
@@ -78,7 +63,7 @@ const completed=tasks.filter(t=>t.done).length,doneMinutes=tasks.filter(t=>t.don
 const daysLeft=useMemo(()=>{const d=new Date("2027-02-01T00:00:00+05:30");return Math.max(0,Math.ceil((d-new Date())/86400000))},[]);
 const recommendation=useMemo(()=>{const incomplete=tasks.find(t=>!t.done);if(incomplete)return{title:incomplete.title,detail:incomplete.subject+" · "+incomplete.topic+" · "+incomplete.minutes+" min"};const weak=[...SUBJECTS].sort((a,b)=>(progress[a]?.percent||0)-(progress[b]?.percent||0))[0];return{title:"Revise "+weak,detail:(progress[weak]?.percent||0)+"% progress · start with PYQs"}},[tasks,progress]);
 
-const generatePlan=()=>{const generated=makeDailyPlan(progress,mistakes,today+"-"+Date.now());setTasks(generated);setPlanDate(today);localStorage.setItem("pp_plan_date",today);setToast("New study plan generated from your current progress.")};
+const generatePlan=()=>{const generated=generateAdaptivePlan({progress,mistakes,dateKey:today+"-"+Date.now()});setTasks(generated);setPlanDate(today);localStorage.setItem("pp_plan_date",today);setToast("New study plan generated from your current progress.")};
 const toggleTask=id=>setTasks(ts=>ts.map(t=>t.id===id?{...t,done:!t.done}:t));
 const addTask=()=>{if(!newTask.trim())return;setTasks(ts=>[...ts,{id:Date.now(),title:newTask.trim(),subject:"General Aptitude",topic:"Personal task",minutes:45,done:false,auto:false}]);setNewTask("")};
 const resetDay=()=>setTasks(ts=>ts.map(t=>({...t,done:false})));
