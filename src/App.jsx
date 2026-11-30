@@ -1,4 +1,5 @@
-import React,{useEffect,useMemo,useState}from"react";\nimport { generateAdaptivePlan } from "./studyPlan.js";
+import React,{useEffect,useMemo,useState}from"react";
+import { generateAdaptivePlan } from "./studyPlan.js";
 import{Bell,BookOpen,Brain,CheckCircle2,Clock3,Flame,Mail,Pause,Play,Plus,RotateCcw,Settings,Target,Trash2,X}from"lucide-react";
 
 const SUBJECTS=["C Programming","Data Structures & Algorithms","DBMS","Operating Systems","Computer Networks","COA","Discrete Mathematics","Digital Logic","Engineering Mathematics","General Aptitude"];
