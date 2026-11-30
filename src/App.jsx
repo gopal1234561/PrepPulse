@@ -10,8 +10,6 @@ const TOPICS={
 "Operating Systems":["Processes & Threads","CPU Scheduling","Deadlocks","Memory Management","File Systems","Synchronization"],
 "Computer Networks":["OSI & TCP/IP","Data Link Layer","Routing","Transport Layer","Congestion Control","Application Layer"],
 "COA":["Instruction Set","Pipelining","Cache Memory","Memory Hierarchy","I/O Organization"],
-"TOC":["Regular Languages","Finite Automata","CFL & CFG","PDA","Turing Machines","Decidability"],
-"Compiler Design":["Lexical Analysis","Parsing","Syntax Directed Translation","Intermediate Code","Code Optimization"],
 "Discrete Mathematics":["Logic","Set Theory","Relations & Functions","Combinatorics","Graph Theory","Probability"],
 "Digital Logic":["Boolean Algebra","Combinational Circuits","Sequential Circuits","Number Systems","Karnaugh Maps"],
 "Engineering Mathematics":["Linear Algebra","Calculus","Differential Equations","Probability & Statistics","Numerical Methods"],
